@@ -1,0 +1,80 @@
+import random
+
+# 0 = Free cell, 1 = Obstacle
+grid = [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 1, 0, 1, 0],
+    [0, 0, 0, 0, 0]
+]
+
+start = (0, 0)
+goal = (4, 4)
+
+moves = [(0,1), (1,0), (0,-1), (-1,0)]
+
+def create_path():
+    return [random.choice(moves) for _ in range(8)]
+
+def fitness(path):
+    x, y = start
+    distance = 0
+
+    for dx, dy in path:
+        nx, ny = x + dx, y + dy
+
+        if not (0 <= nx < 5 and 0 <= ny < 5):
+            return 0
+
+        if grid[nx][ny] == 1:
+            return 0
+
+        x, y = nx, ny
+        distance += 1
+
+    if (x, y) == goal:
+        return 100 / (distance + 1)
+
+    return 0
+
+population = [create_path() for _ in range(30)]
+
+for generation in range(100):
+
+    population.sort(key=fitness, reverse=True)
+
+    new_population = population[:5]
+
+    while len(new_population) < 30:
+
+        p1, p2 = random.choices(population[:15], k=2)
+
+        point = random.randint(1, 7)
+
+        child = p1[:point] + p2[point:]
+
+        if random.random() < 0.2:
+            i = random.randint(0, 7)
+            child[i] = random.choice(moves)
+
+        new_population.append(child)
+
+    population = new_population
+
+best = max(population, key=fitness)
+
+x, y = start
+visited = [start]
+
+for dx, dy in best:
+    x += dx
+    y += dy
+    visited.append((x, y))
+
+print("Best Path:", visited)
+print("Fitness:", fitness(best))
+print("Destination Reached:", (x, y) == goal)
+
+
+
