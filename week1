@@ -1,0 +1,74 @@
+import random
+from sklearn.datasets import load_breast_cancer
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+data = load_breast_cancer()
+X = data.data
+y = data.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+n_features = X.shape[1]
+population_size = 10
+generations = 20
+mutation_rate = 0.1
+
+population = [
+    [random.randint(0, 1) for _ in range(n_features)]
+    for _ in range(population_size)
+]
+
+def fitness(chromosome):
+    selected = [i for i in range(n_features) if chromosome[i] == 1]
+
+    if len(selected) == 0:
+        return 0
+
+    model = DecisionTreeClassifier(random_state=42)
+
+    model.fit(X_train[:, selected], y_train)
+
+    prediction = model.predict(X_test[:, selected])
+
+    return accuracy_score(y_test, prediction)
+
+for generation in range(generations):
+
+    population.sort(key=fitness, reverse=True)
+
+    new_population = population[:2]
+
+    while len(new_population) < population_size:
+
+        p1, p2 = random.choices(population[:5], k=2)
+
+        point = random.randint(1, n_features - 1)
+
+        child = p1[:point] + p2[point:]
+
+ 
+        for i in range(n_features):
+            if random.random() < mutation_rate:
+                child[i] = 1 - child[i]
+
+        new_population.append(child)
+
+    population = new_population
+
+best = max(population, key=fitness)
+
+selected_features = [
+    data.feature_names[i]
+    for i in range(n_features)
+    if best[i] == 1
+]
+
+print("Selected Features:")
+print(selected_features)
+
+print("Number of Selected Features:", len(selected_features))
+print("Best Accuracy:", round(fitness(best) * 100, 2), "%")
