@@ -1,0 +1,104 @@
+import random
+
+# 0 = Free cell, 1 = Obstacle
+grid = [
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 1, 0, 1, 0],
+    [0, 0, 0, 0, 0]
+]
+
+start = (0, 0)
+goal = (4, 4)
+
+rows, cols = 5, 5
+ants = 10
+iterations = 50
+evaporation = 0.5
+
+pheromone = [
+    [[1.0 for _ in range(cols)] for _ in range(rows)]
+]
+
+pheromone = pheromone[0]
+
+def neighbors(pos, visited):
+    r, c = pos
+    result = []
+
+    for dr, dc in [(0,1), (1,0), (0,-1), (-1,0)]:
+        nr, nc = r + dr, c + dc
+
+        if (0 <= nr < rows and 0 <= nc < cols
+            and grid[nr][nc] == 0
+            and (nr, nc) not in visited):
+            result.append((nr, nc))
+
+    return result
+
+best_path = None
+best_length = float('inf')
+
+for _ in range(iterations):
+
+    for ant in range(ants):
+
+        path = [start]
+        visited = {start}
+        current = start
+
+        while current != goal:
+
+            choices = neighbors(current, visited)
+
+            if not choices:
+                break
+
+            weights = [pheromone[r][c] for r, c in choices]
+
+            next_cell = random.choices(
+                choices, weights=weights
+            )[0]
+
+            path.append(next_cell)
+            visited.add(next_cell)
+            current = next_cell
+
+        if current == goal:
+
+            length = len(path) - 1
+
+            if length < best_length:
+                best_length = length
+                best_path = path.copy()
+
+           
+            for r, c in path:
+                pheromone[r][c] += 1 / length
+
+    for r in range(rows):
+        for c in range(cols):
+            pheromone[r][c] *= (1 - evaporation)
+
+if best_path:
+    print("Best Robot Path:", best_path)
+    print("Shortest Distance:", best_length)
+
+    for r in range(rows):
+        for c in range(cols):
+            if (r, c) == start:
+                print("S", end=" ")
+            elif (r, c) == goal:
+                print("G", end=" ")
+            elif (r, c) in best_path:
+                print("*", end=" ")
+            elif grid[r][c] == 1:
+                print("#", end=" ")
+            else:
+                print(".", end=" ")
+        print()
+else:
+    print("No path found")
+
+
