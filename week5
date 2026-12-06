@@ -1,0 +1,73 @@
+import numpy as np
+
+a = np.array([100, 120, 150])
+b = np.array([5, 6, 7])
+c = np.array([0.01, 0.015, 0.02])
+
+Pmin = np.array([20, 20, 20])
+Pmax = np.array([100, 80, 60])
+
+demand = 150
+
+def fitness(P):
+    cost = np.sum(a + b * P + c * P**2)
+
+    penalty = 1000 * abs(np.sum(P) - demand)
+
+    return cost + penalty
+
+
+n_wolves = 10
+iterations = 100
+wolves = np.random.uniform(Pmin, Pmax, (n_wolves, 3))
+
+for t in range(iterations):
+
+    wolves = np.clip(wolves, Pmin, Pmax)
+
+    wolves = sorted(wolves, key=fitness)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    A_value = 2 - 2 * t / iterations
+
+    new_wolves = []
+
+    for wolf in wolves:
+
+        positions = []
+
+        for leader in [alpha, beta, delta]:
+
+            r1 = np.random.rand(3)
+            r2 = np.random.rand(3)
+
+            A = 2 * A_value * r1 - A_value
+            C = 2 * r2
+
+            D = abs(C * leader - wolf)
+
+            X = leader - A * D
+
+            positions.append(X)
+
+        new_wolf = np.mean(positions, axis=0)
+
+        new_wolf = np.clip(new_wolf, Pmin, Pmax)
+
+        new_wolves.append(new_wolf)
+
+    wolves = new_wolves
+
+best = min(wolves, key=fitness)
+
+print("Optimal Power Generation:")
+for i, p in enumerate(best):
+    print("Generator", i + 1, ":", round(p, 2), "MW")
+
+print("Total Power:", round(np.sum(best), 2), "MW")
+print("Minimum Fuel Cost:", round(fitness(best), 2))
+
+
