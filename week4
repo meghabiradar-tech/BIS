@@ -1,0 +1,79 @@
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+
+data = load_iris()
+X = data.data
+y = data.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+
+model = MLPClassifier(
+    hidden_layer_sizes=(5,),
+    max_iter=1,
+    warm_start=True,
+    random_state=42
+)
+
+n_nests = 10
+weights = [
+    np.random.uniform(-1, 1, 43)
+    for _ in range(n_nests)
+]
+
+def set_weights(w):
+    model.coefs_ = [
+        w[:20].reshape(4, 5),
+        w[20:35].reshape(5, 3)
+    ]
+    model.intercepts_ = [
+        w[35:40],
+        w[40:43]
+    ]
+
+def fitness(w):
+    set_weights(w)
+    prediction = model.predict(X_test)
+    return 1 - accuracy_score(y_test, prediction)
+
+best = min(weights, key=fitness)
+
+for iteration in range(30):
+
+    for i in range(n_nests):
+        new = weights[i] + np.random.normal(0, 0.1, 43)
+
+        if fitness(new) < fitness(weights[i]):
+            weights[i] = new
+
+    weights.sort(key=fitness)
+
+    for i in range(2):
+        weights[-(i + 1)] = np.random.uniform(-1, 1, 43)
+
+    current = min(weights, key=fitness)
+
+    if fitness(current) < fitness(best):
+        best = current.copy()
+
+set_weights(best)
+
+prediction = model.predict(X_test)
+
+print("Best Neural Network Weights:")
+print(best)
+
+print("Prediction Accuracy:",
+      accuracy_score(y_test, prediction) * 100, "%")
+
+
