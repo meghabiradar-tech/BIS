@@ -1,0 +1,54 @@
+import numpy as np
+
+patterns = {
+    "X": np.array([
+        [1, 0, 0, 0, 1],
+        [0, 1, 0, 1, 0],
+        [0, 0, 1, 0, 0],
+        [0, 1, 0, 1, 0],
+        [1, 0, 0, 0, 1]
+    ]),
+
+    "PLUS": np.array([
+        [0, 0, 1, 0, 0],
+        [0, 0, 1, 0, 0],
+        [1, 1, 1, 1, 1],
+        [0, 0, 1, 0, 0],
+        [0, 0, 1, 0, 0]
+    ]),
+
+    "SQUARE": np.array([
+        [1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 1],
+        [1, 0, 0, 0, 1],
+        [1, 1, 1, 1, 1]
+    ])
+}
+
+input_pattern = np.array([
+    [1, 0, 0, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 1, 0],
+    [1, 0, 0, 0, 1]
+])
+
+best_match = None
+best_score = -1
+
+for name, pattern in patterns.items():
+
+    matches = np.sum(input_pattern == pattern)
+
+    score = matches / input_pattern.size * 100
+
+    print(name, "Matching Score:", score, "%")
+
+    if score > best_score:
+        best_score = score
+        best_match = name
+
+print("\nRecognized Pattern:", best_match)
+print("Accuracy:", best_score, "%")
+
